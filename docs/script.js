@@ -582,7 +582,7 @@ function simulateBotResponse(_, inputText) {
     }
 
     // Comando deviazioni
-    const devRegex = /^(deviazioni|avvisi|variazioni|disruptions|alerts|desvios|alertes|ablenkungen)$/i;
+    const devRegex = /^(deviazion[ei]|avvisi|variazioni|disruptions|alerts|desvios|alertes|ablenkungen)$/i;
     if (devRegex.test(inputValue) && !convState) {
         loadAvvisi().then(data => {
             const t = window.translator;
