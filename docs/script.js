@@ -79,9 +79,12 @@ function sendMessage() {
         simulateBotResponse(text, text);
 
         // Chiamata AI solo se NON siamo in un flusso strutturato
-        if (botMode) {
+        if (botMode && !convState) {
+            const currentSession = botSessionId;
             getAIResponse(text)
             .then(response => {
+                // Scarta la risposta se nel frattempo l'utente ha cambiato modalità o resettato la chat
+                if (!botMode || convState || currentSession !== botSessionId) return;
                 if (response && response.trim() !== "") {
                     addMessage(response, false);
                 }
@@ -158,10 +161,13 @@ function setInputEnabled(enabled) {
 
 // Mostra i pulsanti iniziali di scelta modalità
 function showModeButtons() {
+    botMode = false;
+    convState = null;
     setInputEnabled(false);
     const t = window.translator;
     addButtons([
         { label: t ? t.get('searchByLine') : 'Cerca per linea', onClick: () => {
+            botSessionId++;
             convState = { step: 'awaiting_line' };
             botMode = false;
             setInputEnabled(true);
@@ -169,6 +175,7 @@ function showModeButtons() {
             addMessage(t ? t.get('enterLineNumber') : 'Inserisci il numero della linea (es. 4, 36, M1):', false);
         }},
         { label: t ? t.get('searchByStop') : 'Cerca per fermata', onClick: () => {
+            botSessionId++;
             convState = null;
             botMode = false;
             setInputEnabled(true);
@@ -176,6 +183,7 @@ function showModeButtons() {
             addMessage(t ? t.get('enterStopNumberPrompt') : 'Nome o numero fermata:', false);
         }},
         { label: t ? t.get('askBot') : 'Chiedi al bot', onClick: () => {
+            botSessionId++;
             convState = null;
             botMode = true;
             setInputEnabled(true);

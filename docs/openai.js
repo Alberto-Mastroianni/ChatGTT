@@ -1,4 +1,6 @@
 async function getAIResponse(prompt) {
+    if (!botMode || convState) return Promise.resolve("");
+    
     try {
         const detectedLang = window.translator ? window.translator.detectLanguage(prompt) : 'it';
         const langChanged = window.translator && detectedLang !== window.translator.currentLanguage;
